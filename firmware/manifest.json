@@ -1,0 +1,27 @@
+{
+  "version": "5.0.4",
+  "file": "firmware/5.0.4/firmware.bin",
+  "size": 1322160,
+  "sha256": "c1efca25d3c8cd3b1be6f5547383682778b68b2edbcd2e4b0caa4f7e7210268c",
+  "md5": "75ecdf753652a6e9a91b253f3df9c37e",
+  "published": "2026-12-17",
+  "notes": "Final volume after STOP or ABORT is now recorded (fix 1); the internet check no longer hangs for minutes (fix 11). Update over Bluetooth with the app (Firmware Update) or by USB.",
+  "manual_flash": [
+    {
+      "file": "firmware/5.0.4/manual_flash/bootloader.bin",
+      "address": "0x1000"
+    },
+    {
+      "file": "firmware/5.0.4/manual_flash/partitions.bin",
+      "address": "0x8000"
+    },
+    {
+      "file": "firmware/5.0.4/manual_flash/boot_app0.bin",
+      "address": "0xE000"
+    },
+    {
+      "file": "firmware/5.0.4/manual_flash/firmware.bin",
+      "address": "0x10000"
+    }
+  ]
+}

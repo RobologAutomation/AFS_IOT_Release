@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NS Configurator – AFS IOT Controller downloads</title>
+<style>
+  :root { --navy:#0B2A5B; --brand:#1E5BB8; --ink:#14233C; --muted:#6A778C; --page:#F4F6FA; --line:#E3E8F0; --green:#1E7B45; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--page); color: var(--ink); }
+  header { background: linear-gradient(135deg, var(--navy), var(--brand)); color:#fff; padding: 40px 16px 56px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size: 26px; font-weight: 600; }
+  header p { margin:0; opacity:.85; }
+  main { max-width: 560px; margin: -32px auto 32px; padding: 0 16px; display: grid; gap: 16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:24px; text-align:center; }
+  .card h2 { margin: 0 0 4px; font-size: 19px; }
+  .card .sub { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+  .btn { display:inline-block; background: var(--brand); color:#fff; text-decoration:none; font-weight:600;
+         padding: 14px 28px; border-radius: 12px; font-size: 17px; }
+  .btn.fw { background: var(--green); }
+  .ver { color: var(--muted); font-size: 14px; margin-top: 10px; min-height: 1em; }
+  ol { text-align:left; line-height:1.6; padding-left: 20px; margin: 20px 0 0; }
+  .note { text-align:left; background:#FFF8E1; border:1px solid #F3DDA0; border-radius:10px; padding:10px 12px; font-size:14px; margin-top:16px; }
+  details { text-align:left; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+  summary { cursor: pointer; font-weight: 600; }
+  table { width:100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+  td, th { border-bottom: 1px solid var(--line); padding: 6px 4px; text-align:left; }
+  code, .hash { font-family: ui-monospace, Consolas, monospace; font-size: 12px; word-break: break-all; }
+  .hash { color: var(--muted); display:block; margin-top:6px; }
+  footer { text-align:center; color: var(--muted); font-size: 13px; padding-bottom: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>NS Configurator</h1>
+  <p>Set-up app and firmware for the AFS IOT controller</p>
+</header>
+<main>
+  <section class="card">
+    <h2>Android app</h2>
+    <p class="sub">For technicians' phones (Android 7.0 or later)</p>
+    <a class="btn" href="NS-Configurator.apk" download>Download the app</a>
+    <div class="ver" id="app-ver"></div>
+    <ol>
+      <li>Tap <b>Download the app</b>. If the browser warns about the file, choose <b>Download anyway</b>.</li>
+      <li>Open the downloaded file. Allow the browser to install apps when Android asks, then tap <b>Install</b>.</li>
+      <li>Open NS Configurator and allow <b>Nearby devices</b> and <b>Location</b>.</li>
+      <li>New versions then arrive in the app itself: a red dot on <b>App Update</b> shows when one is ready.</li>
+    </ol>
+    <div class="note"><b>Had version 5.0.0 before?</b> Uninstall it first (Settings → Apps → NS Configurator → Uninstall), then install this one. From 5.0.1 on, updates install inside the app.</div>
+  </section>
+
+  <section class="card">
+    <h2>Controller firmware</h2>
+    <p class="sub">For the AFS IOT controller (ESP32)</p>
+    <a class="btn fw" id="fw-btn" href="firmware/5.0.4/firmware.bin" download>Download firmware</a>
+    <div class="ver" id="fw-ver"></div>
+    <ol>
+      <li>Download <b>firmware.bin</b> to the phone.</li>
+      <li>In NS Configurator, connect to the controller and log in.</li>
+      <li>Open <b>☰ → Firmware Update</b>, tap <b>Select .bin File</b> and pick the file.</li>
+      <li>Tap <b>Start Upload</b>. Keep the phone next to the controller until it restarts.</li>
+    </ol>
+    <div class="note">Update between deliveries. If the upload stops, the controller keeps its old firmware: simply upload again.</div>
+    <details>
+      <summary>Manual flash over USB (service only)</summary>
+      <p>Write all four files with esptool, at these addresses:</p>
+      <table id="fw-files">
+        <tr><th>File</th><th>Address</th></tr>
+        <tr><td><a href="firmware/5.0.4/manual_flash/bootloader.bin" download>bootloader.bin</a></td><td><code>0x1000</code></td></tr>
+        <tr><td><a href="firmware/5.0.4/manual_flash/partitions.bin" download>partitions.bin</a></td><td><code>0x8000</code></td></tr>
+        <tr><td><a href="firmware/5.0.4/manual_flash/boot_app0.bin" download>boot_app0.bin</a></td><td><code>0xE000</code></td></tr>
+        <tr><td><a href="firmware/5.0.4/manual_flash/firmware.bin" download>firmware.bin</a></td><td><code>0x10000</code></td></tr>
+      </table>
+      <p><code>python -m esptool --chip esp32 --port COMx --baud 460800 write_flash -z --flash_mode dout --flash_freq 40m --flash_size 4MB 0x1000 bootloader.bin 0x8000 partitions.bin 0xe000 boot_app0.bin 0x10000 firmware.bin</code></p>
+      <p>Saved Wi-Fi, settings and the delivery log are kept.</p>
+    </details>
+  </section>
+</main>
+<footer>NeoSync Technologies</footer>
+<script>
+  const mb = n => (n / 1048576).toFixed(1) + " MB";
+  fetch("app/manifest.json", { cache: "no-store" }).then(r => r.json()).then(m => {
+    document.getElementById("app-ver").textContent = "Version " + m.version + " · " + mb(m.size) + " · " + m.published;
+  }).catch(() => {});
+  fetch("firmware/manifest.json", { cache: "no-store" }).then(r => r.json()).then(m => {
+    document.getElementById("fw-btn").href = m.file;
+    const v = document.getElementById("fw-ver");
+    v.textContent = "Version " + m.version + " · " + mb(m.size) + " · " + m.published;
+    const h = document.createElement("span"); h.className = "hash"; h.textContent = "SHA-256 " + m.sha256; v.appendChild(h);
+    if (m.manual_flash) {
+      const t = document.getElementById("fw-files");
+      t.innerHTML = "<tr><th>File</th><th>Address</th></tr>" + m.manual_flash.map(f =>
+        '<tr><td><a href="' + f.file + '" download>' + f.file.split("/").pop() + '</a></td><td><code>' + f.address + '</code></td></tr>').join("");
+    }
+  }).catch(() => {});
+</script>
+</body>
+</html>
