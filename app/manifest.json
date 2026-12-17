@@ -1,0 +1,10 @@
+{
+    "version":  "5.0.1",
+    "versionCode":  2,
+    "file":  "apk/NS-Configurator-5.0.1.apk",
+    "commit":  "214e4cf8215dfc4066f4ce1d3d9703219c46c533",
+    "sha256":  "ae64d3195cbce5d8be2d9f23691c4c37577573a2e57817777ac191ae99075aea",
+    "size":  35755933,
+    "published":  "2026-12-17",
+    "notes":  "The app now updates itself: a red dot on App Update shows when a new version is ready."
+}
